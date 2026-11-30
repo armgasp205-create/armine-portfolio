@@ -1076,3 +1076,14 @@ a {
 .favorite-button[aria-pressed="true"] { color: #a4234a; background: #fde9f0; }
 .favorites-filter { display: inline-flex; align-items: center; gap: 8px; padding: 8px 0; cursor: pointer; }
 .favorites-filter input { width: 18px; height: 18px; }
+
+.product-title-button { border: 0; padding: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.product-title-button:hover { text-decoration: underline; }
+#product-details { width: min(440px, calc(100% - 32px)); max-height: calc(100% - 32px); border: 0; border-radius: 20px; padding: 24px; color: #172033; background: #fff; }
+#product-details::backdrop { background: #101525a8; }
+.detail-close { float: right; min-width: 44px; min-height: 44px; border: 1px solid #a5aaba; border-radius: 8px; background: white; color: #172033; font-size: 22px; cursor: pointer; }
+#detail-icon { font-size: 78px; }
+.detail-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+#detail-favorite { padding: 10px; border: 1px solid #a5aaba; border-radius: 8px; background: #fff; color: #172033; cursor: pointer; }
+#detail-favorite[aria-pressed="true"] { background: #fde9f0; color: #a4234a; }
+#detail-status:empty { display: none; }

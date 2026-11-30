@@ -234,9 +234,7 @@ document.addEventListener("DOMContentLoaded", async function () {
                                     ${escapeHtml(product.category)}
                                 </span>
 
-                                <h3>
-                                    ${escapeHtml(product.name)}
-                                </h3>
+                                <h3><button type="button" class="product-title-button" data-detail-id="${product.id}">${escapeHtml(product.name)}</button></h3>
 
                                 <p>
                                     ${escapeHtml(product.description)}
@@ -309,13 +307,51 @@ document.addEventListener("DOMContentLoaded", async function () {
         const button = event.target.closest("[data-favorite-id]");
         if (!button) return;
         const id = Number(button.dataset.favoriteId);
-        if (!favoriteIds.delete(id)) favoriteIds.add(id);
-        Frontend.storage.setItem(favoritesKey, JSON.stringify([...favoriteIds]));
+        toggleFavorite(id);
+
         renderProducts(currentCategory, searchInput.value);
         const nextButton = productsGrid.querySelector('[data-favorite-id="' + id + '"]') ??
             productsGrid.querySelector("[data-favorite-id]") ?? favoritesOnly;
         nextButton.focus();
     });
+    function toggleFavorite(id) {
+        if (!favoriteIds.delete(id)) favoriteIds.add(id);
+        Frontend.storage.setItem(favoritesKey, JSON.stringify([...favoriteIds]));
+    }
+
+    const details = document.getElementById("product-details");
+    const detailsFavorite = document.getElementById("detail-favorite");
+    const detailsStatus = document.getElementById("detail-status");
+    let selectedProductId;
+    productsGrid.addEventListener("click", event => {
+        const trigger = event.target.closest("[data-detail-id]");
+        if (!trigger) return;
+        const product = products.find(item => item.id === Number(trigger.dataset.detailId));
+        if (!product) return;
+        selectedProductId = product.id;
+        document.getElementById("detail-name").textContent = product.name;
+        document.getElementById("detail-icon").textContent = product.icon;
+        document.getElementById("detail-description").textContent = product.description;
+        document.getElementById("detail-price").textContent = "$" + product.price.toFixed(2);
+        detailsFavorite.setAttribute("aria-pressed", String(favoriteIds.has(product.id)));
+        detailsStatus.textContent = "";
+        details.showModal();
+    });
+    detailsFavorite.addEventListener("click", () => {
+        toggleFavorite(selectedProductId);
+        detailsFavorite.setAttribute("aria-pressed", String(favoriteIds.has(selectedProductId)));
+        renderProducts(currentCategory, searchInput.value);
+    });
+    document.getElementById("detail-add").addEventListener("click", () => {
+        if (checkoutPending) return;
+        addToCart(selectedProductId);
+        detailsStatus.textContent = "Ապրանքն ավելացվել է զամբյուղում։";
+    });
+    details.addEventListener("close", () => {
+        const trigger = productsGrid.querySelector('[data-detail-id="' + selectedProductId + '"]');
+        (trigger ?? favoritesOnly).focus();
+    });
+
     resetFilters.addEventListener("click", () => {
         searchInput.value = "";
         productSort.value = "default";

@@ -258,5 +258,17 @@
 
     <script src="shop.js" defer></script>
 
+<dialog id="product-details" aria-labelledby="detail-name">
+    <form method="dialog"><button class="detail-close" aria-label="Փակել">×</button></form>
+    <div id="detail-icon" aria-hidden="true"></div>
+    <h2 id="detail-name"></h2>
+    <p id="detail-description"></p>
+    <p><strong id="detail-price"></strong></p>
+    <div class="detail-actions">
+        <button type="button" id="detail-favorite" aria-pressed="false">Ընտրյալ</button>
+        <button type="button" id="detail-add" class="add-button">Ավելացնել զամբյուղ</button>
+    </div>
+    <p id="detail-status" role="status"></p>
+</dialog>
 </body>
 </html>
