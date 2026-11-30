@@ -122,6 +122,9 @@ document.addEventListener("DOMContentLoaded", async function () {
     // RENDER PRODUCTS
     // =========================
 
+    const resetFilters = document.getElementById("reset-product-filters");
+    const productSort = document.getElementById("product-sort");
+
     function renderProducts(
         category = currentCategory,
         searchText = ""
@@ -165,7 +168,8 @@ document.addEventListener("DOMContentLoaded", async function () {
         );
 
 
-        const sort = document.getElementById("product-sort")?.value;
+        const sort = productSort.value;
+        resetFilters.hidden = !search && category === "all" && sort === "default";
         if (sort === "price-asc") filteredProducts.sort((a,b) => a.price-b.price);
         if (sort === "price-desc") filteredProducts.sort((a,b) => b.price-a.price);
         if (sort === "name") filteredProducts.sort((a,b) => a.name.localeCompare(b.name));
@@ -265,7 +269,7 @@ document.addEventListener("DOMContentLoaded", async function () {
 
 
         document
-            .querySelectorAll(".filter")
+            .querySelectorAll(".filter[data-category]")
             .forEach(function (btn) {
 
                 btn.classList.remove("active");
@@ -287,7 +291,13 @@ document.addEventListener("DOMContentLoaded", async function () {
     }
 
 
-    document.getElementById("product-sort").addEventListener("change", () => renderProducts(currentCategory, searchInput?.value || ""));
+    productSort.addEventListener("change", () => renderProducts(currentCategory, searchInput?.value || ""));
+    resetFilters.addEventListener("click", () => {
+        searchInput.value = "";
+        productSort.value = "default";
+        filterProducts("all", document.querySelector('.filter[data-category="all"]'));
+        searchInput.focus();
+    });
     // Make filter available to HTML
 
     window.filterProducts =
@@ -700,7 +710,7 @@ document.addEventListener("DOMContentLoaded", async function () {
     // =========================
 
     document
-        .querySelectorAll(".filter")
+        .querySelectorAll(".filter[data-category]")
         .forEach(function (button) {
 
             button.addEventListener(
