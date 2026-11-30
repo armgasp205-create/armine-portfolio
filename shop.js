@@ -125,6 +125,11 @@ document.addEventListener("DOMContentLoaded", async function () {
     const resetFilters = document.getElementById("reset-product-filters");
     const productSort = document.getElementById("product-sort");
 
+    const favoritesOnly = document.getElementById("favorites-only");
+    const favoritesKey = "armineShopFavorites";
+    const storedFavorites = Frontend.storage.json(favoritesKey, []);
+    const favoriteIds = new Set(Array.isArray(storedFavorites) ? storedFavorites.filter(Number.isSafeInteger) : []);
+
     function renderProducts(
         category = currentCategory,
         searchText = ""
@@ -162,14 +167,15 @@ document.addEventListener("DOMContentLoaded", async function () {
 
                 return (
                     matchesCategory &&
-                    matchesSearch
+                    matchesSearch &&
+                    (!favoritesOnly.checked || favoriteIds.has(product.id))
                 );
             }
         );
 
 
         const sort = productSort.value;
-        resetFilters.hidden = !search && category === "all" && sort === "default";
+        resetFilters.hidden = !search && category === "all" && sort === "default" && !favoritesOnly.checked;
         if (sort === "price-asc") filteredProducts.sort((a,b) => a.price-b.price);
         if (sort === "price-desc") filteredProducts.sort((a,b) => b.price-a.price);
         if (sort === "name") filteredProducts.sort((a,b) => a.name.localeCompare(b.name));
@@ -186,11 +192,11 @@ document.addEventListener("DOMContentLoaded", async function () {
                     </div>
 
                     <h3>
-                        Ապրանք չի գտնվել
+                        ${favoritesOnly.checked ? "Համապատասխան ընտրյալ չկա" : "Ապրանք չի գտնվել"}
                     </h3>
 
                     <p>
-                        Փորձիր ուրիշ անուն կամ կատեգորիա գրել։
+                        ${favoritesOnly.checked ? "Փոխիր ֆիլտրերը կամ ավելացրու ապրանք ընտրյալներում։" : "Փորձիր ուրիշ անուն կամ կատեգորիա գրել։"}
                     </p>
 
                 </div>
@@ -206,10 +212,12 @@ document.addEventListener("DOMContentLoaded", async function () {
             filteredProducts.map(
                 function (product) {
 
+                    const isFavorite = favoriteIds.has(product.id);
                     return `
                         <article class="product-card">
 
                             <div class="product-image">
+                                <button type="button" class="favorite-button" data-favorite-id="${product.id}" aria-pressed="${isFavorite}" aria-label="Ընտրյալ · ${escapeHtml(product.name)}"><span aria-hidden="true">${isFavorite ? "♥" : "♡"}</span></button>
                                 <span class="product-icon">
                                     ${escapeHtml(product.icon)}
                                 </span>
@@ -292,9 +300,22 @@ document.addEventListener("DOMContentLoaded", async function () {
 
 
     productSort.addEventListener("change", () => renderProducts(currentCategory, searchInput?.value || ""));
+    favoritesOnly.addEventListener("change", () => renderProducts(currentCategory, searchInput.value));
+    productsGrid.addEventListener("click", event => {
+        const button = event.target.closest("[data-favorite-id]");
+        if (!button) return;
+        const id = Number(button.dataset.favoriteId);
+        if (!favoriteIds.delete(id)) favoriteIds.add(id);
+        Frontend.storage.setItem(favoritesKey, JSON.stringify([...favoriteIds]));
+        renderProducts(currentCategory, searchInput.value);
+        const nextButton = productsGrid.querySelector('[data-favorite-id="' + id + '"]') ??
+            productsGrid.querySelector("[data-favorite-id]") ?? favoritesOnly;
+        nextButton.focus();
+    });
     resetFilters.addEventListener("click", () => {
         searchInput.value = "";
         productSort.value = "default";
+        favoritesOnly.checked = false;
         filterProducts("all", document.querySelector('.filter[data-category="all"]'));
         searchInput.focus();
     });
