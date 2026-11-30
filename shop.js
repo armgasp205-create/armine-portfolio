@@ -126,6 +126,7 @@ document.addEventListener("DOMContentLoaded", async function () {
     const productSort = document.getElementById("product-sort");
 
     const favoritesOnly = document.getElementById("favorites-only");
+    const favoritesCount = document.getElementById("favorites-count");
     const favoritesKey = "armineShopFavorites";
     const storedFavorites = Frontend.storage.json(favoritesKey, []);
     const favoriteIds = new Set(Array.isArray(storedFavorites) ? storedFavorites.filter(Number.isSafeInteger) : []);
@@ -138,6 +139,9 @@ document.addEventListener("DOMContentLoaded", async function () {
         if (!productsGrid) return;
 
         currentCategory = category;
+        const count = products.filter(product => favoriteIds.has(product.id)).length;
+        const countLabel = "(" + count + ")";
+        if (favoritesCount.textContent !== countLabel) favoritesCount.textContent = countLabel;
 
         const search =
             searchText.trim().toLowerCase();
