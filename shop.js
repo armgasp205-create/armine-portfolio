@@ -63,14 +63,20 @@ document.addEventListener("DOMContentLoaded", async function () {
 
     const cloudBackend=Boolean(window.PortfolioCloud?.enabled);
     const localBackend = cloudBackend || Boolean(document.querySelector('meta[name="portfolio-backend"]'));
+    let cloudProductsUnavailable = false;
     if(localBackend) {
         try {
             const response=cloudBackend ? {ok:true,json:()=>window.PortfolioCloud.request("products")} : await fetch("/api/products",{signal:AbortSignal.timeout(10000)});
             if(!response.ok)throw new Error();
             const data=await response.json();products.splice(0,products.length,...data.products);
         } catch {
-            document.querySelector("#products-grid").textContent="Ապրանքները սերվերից բեռնել չհաջողվեց։ Թարմացրու էջը։";
-            return;
+            if (cloudBackend) {
+                // GitHub Pages can serve the built-in demo catalog when the cloud API is unavailable.
+                cloudProductsUnavailable = true;
+            } else {
+                document.querySelector("#products-grid").textContent="Ապրանքները սերվերից բեռնել չհաջողվեց։ Թարմացրու էջը։";
+                return;
+            }
         }
     }
     let checkoutKey=null;
@@ -864,5 +870,9 @@ document.addEventListener("DOMContentLoaded", async function () {
     renderProducts();
 
     renderCart();
+
+    if (cloudProductsUnavailable) {
+        showToast("Սերվերը հասանելի չէ․ ցուցադրվում են ցուցադրական ապրանքները։");
+    }
 
 });
